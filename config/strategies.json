@@ -1,5 +1,6 @@
 {
-  "minimize_to_tray": true,
+  "bundle_dir": "E:\\ai\\hermes\\zapret-gui\\bundle\\zapret-winws",
+  "minimize_to_tray": false,
   "strategies": [
     {
       "name": "preset2: YouTube + общий (основная)",

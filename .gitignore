@@ -8,3 +8,6 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Логи (в т.ч. blockcheck, пишущий в свою папку)
+*.log
