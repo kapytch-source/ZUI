@@ -59,7 +59,9 @@ uv run zapret-gui        # или uv run python -m zapret_gui
 
 - `{BUNDLE}` в аргументах заменяется на путь к папке бандла;
 - `bundle_dir` — необязательный ключ: папка бандла. По умолчанию — `bundle/zapret-winws`
-  внутри проекта (вычисляется от корня репозитория, пути не «привязаны» к машине);
+  внутри проекта (вычисляется от корня репозитория, пути не «привязаны» к машине).
+  Если сохранённый путь не существует (конфиг перенесён с другой машины),
+  приложение автоматически откатывается на бандл внутри проекта;
 - `minimize_to_tray` — поведение крестика: `true` — свернуть в трей, `false` — выйти;
 - кавычки не нужны — команда передаётся в subprocess без shell;
 - папку бандла и `minimize_to_tray` можно менять в окне «Настройки» (сохраняются
@@ -78,8 +80,12 @@ uv run pytest
 
 ```bash
 uv pip install pyinstaller
-uv run pyinstaller --noconfirm --onefile --windowed --name zapret-gui src/zapret_gui/__main__.py
+uv run pyinstaller --noconfirm --onefile --windowed --icon assets/icon.ico --name zapret-gui src/zapret_gui/__main__.py
 ```
+
+Иконка приложения (`assets/icon.png`, `assets/icon.ico` — щит с «Z») используется
+в трее и заголовке окна; при сборке exe не забудьте `--add-data` для `assets/`
+и `bundle/` (пути в frozen-режиме отличаются — доработается при первой сборке).
 
 ## Предупреждения
 

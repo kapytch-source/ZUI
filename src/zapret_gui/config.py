@@ -20,6 +20,9 @@ DEFAULT_BUNDLE_DIR = str(PROJECT_ROOT / "bundle" / "zapret-winws")
 # Путь к файлу конфигурации по умолчанию (рядом с пакетом, в проекте).
 CONFIG_PATH = PROJECT_ROOT / "config" / "strategies.json"
 
+# Иконка приложения (щит с «Z»): трей, заголовок окна, будущий .exe.
+ICON_PATH = PROJECT_ROOT / "assets" / "icon.png"
+
 
 @dataclass
 class Strategy:
@@ -81,8 +84,13 @@ class AppConfig:
             )
             for item in data.get("strategies", [])
         ]
+        bundle_dir = str(data.get("bundle_dir", DEFAULT_BUNDLE_DIR))
+        if not Path(bundle_dir).is_dir():
+            # Сохранённый путь с другой машины/диска — откатываемся
+            # на бандл внутри проекта, чтобы GUI не требовал ручных правок.
+            bundle_dir = DEFAULT_BUNDLE_DIR
         return cls(
-            bundle_dir=data.get("bundle_dir", DEFAULT_BUNDLE_DIR),
+            bundle_dir=bundle_dir,
             minimize_to_tray=bool(data.get("minimize_to_tray", True)),
             strategies=strategies,
         )

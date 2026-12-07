@@ -40,7 +40,12 @@ from zapret_gui.ui.settings_dialog import SettingsDialog
 
 
 def _make_tray_icon() -> QIcon:
-    """Нарисовать иконку для трея: зелёный круг с белой «Z» (zapret)."""
+    """Иконка приложения: assets/icon.png; если файла нет — нарисовать запасную."""
+    if cfg.ICON_PATH.exists():
+        icon = QIcon(str(cfg.ICON_PATH))
+        if not icon.isNull():
+            return icon
+    # Запасной вариант: зелёный круг с белой «Z» (zapret).
     pixmap = QPixmap(64, 64)
     pixmap.fill(Qt.GlobalColor.transparent)
     painter = QPainter(pixmap)
@@ -61,6 +66,7 @@ class MainWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
         self.setWindowTitle("Zapret GUI — управление zapret2")
+        self.setWindowIcon(_make_tray_icon())
         self.resize(920, 640)
 
         self.config = cfg.AppConfig.load()
