@@ -1,0 +1,39 @@
+[project]
+name = "zapret-gui"
+version = "0.1.0"
+description = "GUI-оболочка для управления zapret2 (winws2) на Windows"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "psutil>=6.0",
+    "pyside6>=6.7",
+]
+
+[project.scripts]
+zapret-gui = "zapret_gui.__main__:main"
+
+[dependency-groups]
+dev = [
+    "mypy>=1.14",
+    "pytest>=8.0",
+    "ruff>=0.9",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.5,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "zapret_gui"
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+python_version = "3.12"
+disallow_untyped_defs = true
+ignore_missing_imports = true

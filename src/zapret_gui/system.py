@@ -1,0 +1,130 @@
+"""Системные операции: права администратора, TCP timestamps, запуск blockcheck."""
+
+from __future__ import annotations
+
+import ctypes
+import subprocess
+import sys
+from pathlib import Path
+
+# Скрипты blockcheck, которые разрешено запускать из GUI.
+BLOCKCHECK_SCRIPTS = (
+    "blockcheck.cmd",
+    "blockcheck2.cmd",
+    "blockcheck-kyber.cmd",
+    "blockcheck2-kyber.cmd",
+)
+
+# Флаг «без нового консольного окна» для дочерних процессов на Windows.
+# На других платформах атрибут отсутствует — получаем 0.
+CREATE_NO_WINDOW: int = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
+
+def is_admin() -> bool:
+    """Проверить, есть ли у текущего процесса права администратора."""
+    try:
+        return bool(ctypes.windll.shell32.IsUserAnAdmin())  # type: ignore[attr-defined]
+    except OSError:
+        return False
+
+
+def relaunch_as_admin() -> int:
+    """Перезапустить приложение от имени администратора (запрос UAC).
+
+    Для запуска из исходников выбирается pythonw.exe (без консольного окна),
+    чтобы после повышения не появлялось лишнее чёрное окно терминала.
+
+    Returns:
+        Код результата ShellExecuteW (больше 32 — успех, запуск состоялся).
+    """
+    if getattr(sys, "frozen", False):
+        # Замороженная сборка (PyInstaller): запускаем сам себя.
+        params = subprocess.list2cmdline(sys.argv[1:])
+        target = sys.executable
+    else:
+        # Запуск из исходников: интерпретатор с модулем пакета.
+        params = subprocess.list2cmdline(["-m", "zapret_gui", *sys.argv[1:]])
+        target = _pythonw_path() or sys.executable
+    return ctypes.windll.shell32.ShellExecuteW(  # type: ignore[attr-defined]
+        None, "runas", target, params, None, 1
+    )
+
+
+def _pythonw_path() -> str | None:
+    """Путь к pythonw.exe рядом с текущим интерпретатором (если есть)."""
+    exe = Path(sys.executable)
+    if exe.name.lower() != "python.exe":
+        return None
+    candidate = exe.with_name("pythonw.exe")
+    return str(candidate) if candidate.exists() else None
+
+
+def get_tcp_timestamps_raw() -> str:
+    """Сырой вывод `netsh interface tcp show global` (для отображения статуса)."""
+    result = subprocess.run(
+        ["netsh", "interface", "tcp", "show", "global"],
+        capture_output=True,
+        text=True,
+        errors="replace",
+        timeout=15,
+        creationflags=CREATE_NO_WINDOW,
+    )
+    return result.stdout
+
+
+def parse_timestamps_state(raw_output: str) -> str:
+    """Вытащить строку состояния TCP timestamps из вывода netsh.
+
+    Ищет строку по ключевым словам в русском и английском вариантах вывода.
+    Если ничего не найдено, возвращает пустую строку.
+    """
+    for line in raw_output.splitlines():
+        lowered = line.lower()
+        if "timestamp" in lowered or "временн" in lowered:
+            return line.strip()
+    return ""
+
+
+def set_tcp_timestamps(enabled: bool) -> None:
+    """Включить или выключить TCP timestamps (требуются права администратора).
+
+    Args:
+        enabled: True — включить, False — выключить.
+
+    Raises:
+        subprocess.CalledProcessError: Команда netsh завершилась с ошибкой.
+    """
+    state = "enabled" if enabled else "disabled"
+    subprocess.run(
+        ["netsh", "interface", "tcp", "set", "global", f"timestamps={state}"],
+        check=True,
+        capture_output=True,
+        text=True,
+        errors="replace",
+        timeout=15,
+        creationflags=CREATE_NO_WINDOW,
+    )
+
+
+def run_blockcheck(bundle_dir: Path, script: str) -> None:
+    """Запустить blockcheck в отдельном консольном окне.
+
+    blockcheck интерактивный, поэтому выполняется в собственном окне cmd,
+    а не встраивается в GUI. Требует остановленного zapret.
+
+    Args:
+        bundle_dir: Папка бандла zapret.
+        script: Имя скрипта blockcheck (см. BLOCKCHECK_SCRIPTS).
+
+    Raises:
+        ValueError: Имя скрипта отсутствует в списке разрешённых.
+    """
+    if script not in BLOCKCHECK_SCRIPTS:
+        raise ValueError(f"Неизвестный скрипт blockcheck: {script}")
+    blockcheck_dir = bundle_dir / "blockcheck"
+    # Прямой запуск cmd /k: у GUI-процесса нет консоли, поэтому Windows
+    # само создаст видимое окно для этого консольного процесса.
+    subprocess.Popen(
+        ["cmd", "/k", str(blockcheck_dir / script)],
+        cwd=str(blockcheck_dir),
+    )

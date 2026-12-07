@@ -1,0 +1,59 @@
+"""Тесты системных операций: парсинг статуса timestamps и валидация blockcheck."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from zapret_gui.system import BLOCKCHECK_SCRIPTS, parse_timestamps_state, run_blockcheck
+
+ENGLISH_OUTPUT = """
+Global parameters
+-----------------------------------------
+Checksum offload:                     disabled
+Recv window auto-tuning:              disabled
+ECN capability:                       capability on
+TCP timestamps:                       disabled
+"""
+
+RUSSIAN_OUTPUT = """
+Глобальные параметры
+-----------------------------------------
+Выгрузка контрольных сумм:            отключено
+Автонастройка окна приема:            отключено
+TCP timestamps:                       включено
+"""
+
+
+def test_parse_timestamps_english() -> None:
+    """Строка состояния находится в английском выводе netsh."""
+    assert (
+        parse_timestamps_state(ENGLISH_OUTPUT)
+        == "TCP timestamps:                       disabled"
+    )
+
+
+def test_parse_timestamps_russian() -> None:
+    """Строка состояния находится в русском выводе netsh."""
+    assert (
+        parse_timestamps_state(RUSSIAN_OUTPUT)
+        == "TCP timestamps:                       включено"
+    )
+
+
+def test_parse_timestamps_not_found() -> None:
+    """Если строки нет — пустая строка."""
+    assert parse_timestamps_state("какой-то другой вывод") == ""
+
+
+def test_run_blockcheck_rejects_unknown_script(tmp_path: Path) -> None:
+    """Неизвестный скрипт отклоняется до запуска процесса."""
+    with pytest.raises(ValueError, match="Неизвестный скрипт"):
+        run_blockcheck(tmp_path, "evil.cmd")
+
+
+def test_blockcheck_scripts_are_known_files() -> None:
+    """Все скрипты из списка — из Known наборов бандла."""
+    assert "blockcheck.cmd" in BLOCKCHECK_SCRIPTS
+    assert "blockcheck2.cmd" in BLOCKCHECK_SCRIPTS
