@@ -6,7 +6,12 @@ from pathlib import Path
 
 import pytest
 
-from zapret_gui.system import BLOCKCHECK_SCRIPTS, parse_timestamps_state, run_blockcheck
+from zapret_gui.system import (
+    BLOCKCHECK_SCRIPTS,
+    find_blockcheck_dir,
+    parse_timestamps_state,
+    run_blockcheck,
+)
 
 ENGLISH_OUTPUT = """
 Global parameters
@@ -51,6 +56,37 @@ def test_run_blockcheck_rejects_unknown_script(tmp_path: Path) -> None:
     """Неизвестный скрипт отклоняется до запуска процесса."""
     with pytest.raises(ValueError, match="Неизвестный скрипт"):
         run_blockcheck(tmp_path, "evil.cmd")
+
+
+def test_find_blockcheck_dir_sibling(tmp_path: Path) -> None:
+    """blockcheck рядом с бандлом (раскладка исходного бандла) — находится."""
+    bundle = tmp_path / "zapret-winws"
+    bundle.mkdir()
+    (tmp_path / "blockcheck").mkdir()
+    assert find_blockcheck_dir(bundle) == tmp_path / "blockcheck"
+
+
+def test_find_blockcheck_dir_inside_has_priority(tmp_path: Path) -> None:
+    """blockcheck внутри папки бандла — находится с приоритетом."""
+    bundle = tmp_path / "zapret-winws"
+    (bundle / "blockcheck").mkdir(parents=True)
+    (tmp_path / "blockcheck").mkdir()
+    assert find_blockcheck_dir(bundle) == bundle / "blockcheck"
+
+
+def test_find_blockcheck_dir_missing(tmp_path: Path) -> None:
+    """Если blockcheck нигде нет — None."""
+    bundle = tmp_path / "zapret-winws"
+    bundle.mkdir()
+    assert find_blockcheck_dir(bundle) is None
+
+
+def test_run_blockcheck_missing_dir_raises(tmp_path: Path) -> None:
+    """Без папки blockcheck — FileNotFoundError (в GUI ловится как OSError)."""
+    bundle = tmp_path / "zapret-winws"
+    bundle.mkdir()
+    with pytest.raises(FileNotFoundError, match="blockcheck"):
+        run_blockcheck(bundle, "blockcheck.cmd")
 
 
 def test_blockcheck_scripts_are_known_files() -> None:

@@ -22,7 +22,10 @@ GUI — тонкий wrapper: не редактирует файлы бандл�
 ## Требования
 
 - Windows 10/11 x64, права администратора (драйвер WinDivert);
-- установленный бандл zapret-win-bundle (по умолчанию `E:\temp\zapret-win-bundle-master\zapret-winws`);
+- бандл zapret — лежит в `bundle/` внутри проекта (копия zapret-win-bundle:
+  `zapret-winws`, `blockcheck`, `cygwin`, `tools`), закоммичена в репозиторий,
+  поэтому после clone всё работает без настройки. Путь можно переопределить
+  в окне «Настройки» (например, на свежескачанный бандл);
 - [uv](https://docs.astral.sh/uv/) и Python 3.12+.
 
 ## Запуск
@@ -43,7 +46,6 @@ uv run zapret-gui        # или uv run python -m zapret_gui
 
 ```json
 {
-  "bundle_dir": "E:\\temp\\zapret-win-bundle-master\\zapret-winws",
   "minimize_to_tray": true,
   "strategies": [
     {
@@ -56,6 +58,8 @@ uv run zapret-gui        # или uv run python -m zapret_gui
 ```
 
 - `{BUNDLE}` в аргументах заменяется на путь к папке бандла;
+- `bundle_dir` — необязательный ключ: папка бандла. По умолчанию — `bundle/zapret-winws`
+  внутри проекта (вычисляется от корня репозитория, пути не «привязаны» к машине);
 - `minimize_to_tray` — поведение крестика: `true` — свернуть в трей, `false` — выйти;
 - кавычки не нужны — команда передаётся в subprocess без shell;
 - папку бандла и `minimize_to_tray` можно менять в окне «Настройки» (сохраняются

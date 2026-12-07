@@ -106,6 +106,24 @@ def set_tcp_timestamps(enabled: bool) -> None:
     )
 
 
+def find_blockcheck_dir(bundle_dir: Path) -> Path | None:
+    """Найти папку blockcheck: внутри бандла или рядом с ним.
+
+    В исходном бандле blockcheck — сосед zapret-winws (его скрипты обращаются
+    к ``..\\cygwin`` и ``..\\tools``), но папку могли положить и внутрь бандла.
+
+    Args:
+        bundle_dir: Папка бандла zapret (zapret-winws).
+
+    Returns:
+        Путь к существующей папке blockcheck или None, если не найдена.
+    """
+    for candidate in (bundle_dir / "blockcheck", bundle_dir.parent / "blockcheck"):
+        if candidate.is_dir():
+            return candidate
+    return None
+
+
 def run_blockcheck(bundle_dir: Path, script: str) -> None:
     """Запустить blockcheck в отдельном консольном окне.
 
@@ -118,10 +136,15 @@ def run_blockcheck(bundle_dir: Path, script: str) -> None:
 
     Raises:
         ValueError: Имя скрипта отсутствует в списке разрешённых.
+        FileNotFoundError: Папка blockcheck не найдена рядом с бандлом.
     """
     if script not in BLOCKCHECK_SCRIPTS:
         raise ValueError(f"Неизвестный скрипт blockcheck: {script}")
-    blockcheck_dir = bundle_dir / "blockcheck"
+    blockcheck_dir = find_blockcheck_dir(bundle_dir)
+    if blockcheck_dir is None:
+        raise FileNotFoundError(
+            f"Папка blockcheck не найдена рядом с бандлом: {bundle_dir}"
+        )
     # Прямой запуск cmd /k: у GUI-процесса нет консоли, поэтому Windows
     # само создаст видимое окно для этого консольного процесса.
     subprocess.Popen(

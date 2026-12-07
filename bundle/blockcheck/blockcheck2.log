@@ -1,0 +1,425 @@
+* checking system
+enabling tcp timestamps
+CYGWIN detected
+kernel: CYGWIN_NT-10.0-19045 version 3.4.10-1.x86_64 (runneradmin@fv-az1212-175) (gcc version 11.4.0 (GCC) ) 2023-11-29 12:12 UTC
+firewall type is windivert
+CURL=curl
+curl 8.10.1 (x86_64-pc-cygwin) libcurl/8.10.1 OpenSSL/3.4.0 zlib/1.3.1 zstd/1.5.5 nghttp2/1.61.0 nghttp3/1.6.0
+Release-Date: 2024-09-18
+Protocols: dict file ftp ftps gopher gophers http https imap imaps ipfs ipns mqtt pop3 pop3s rtsp smb smbs smtp smtps telnet tftp ws wss
+Features: alt-svc AsynchDNS HSTS HTTP2 HTTP3 HTTPS-proxy IPv6 Largefile libz NTLM SSL threadsafe TLS-SRP UnixSockets zstd
+* checking already running DPI bypass processes
+* checking prerequisites
+* checking DNS
+system DNS is working
+comparing system resolver to public DNS : 8.8.8.8
+pornhub.com : OK
+ej.ru : OK
+rutracker.org : OK
+www.torproject.org : OK
+bbc.com : OK
+checking resolved IP uniqueness for : pornhub.com ej.ru rutracker.org www.torproject.org bbc.com
+censor's DNS can return equal result for multiple blocked domains.
+all resolved IPs are unique
+-- DNS looks good
+-- NOTE this check is Russia targeted. In your country other domains may be blocked.
+* checking virtualization
+cannot detect
+
+NOTE ! this test should be run with zapret or any other bypass software disabled, without VPN
+
+select test :
+1 : custom
+2 : standard
+your choice (default : standard) : selected : standard
+specify domain(s) to test. multiple domains are space separated. URIs are supported (rutracker.org/forum/index.php)
+domain(s) (default: rutracker.org) : ip protocol version(s) - 4, 6 or 46 for both (default: 4) : 
+check http (default : Y) (Y/N) ? 
+check https tls 1.2 (default : Y) (Y/N) ? 
+TLS 1.3 uses encrypted ServerHello. DPI cannot check domain name in server response.
+This can allow more bypass strategies to work.
+What works for TLS 1.2 will also work for TLS 1.3 but not vice versa.
+Most sites nowadays support TLS 1.3 but not all. If you can't find a strategy for TLS 1.2 use this test.
+TLS 1.3 only strategy is better than nothing.
+check https tls 1.3 (default : N) (Y/N) ? 
+make sure target domain(s) support QUIC or result will be negative in any case
+check http3 QUIC (default : Y) (Y/N) ? 
+sometimes ISPs use multiple DPIs or load balancing. bypass strategies may work unstable.
+how many times to repeat each test (default: 1) : 
+veryquick - same as quick, and also stop testing more variations of a strategy family once one already succeeds
+quick - in multi-attempt mode skip further attempts after first failure
+standard - do investigation what works on your DPI
+force - scan maximum despite of result
+1 : veryquick
+2 : quick
+3 : standard
+4 : force
+your choice (default : standard) : selected : standard
+
+
+* port block tests ipv4 www.youtube.com:443
+nc -z -w 2 142.251.155.4 443
+Connection to 142.251.155.4 443 port [tcp/https] succeeded!
+142.251.155.4 connects
+nc -z -w 2 142.251.152.4 443
+Connection to 142.251.152.4 443 port [tcp/https] succeeded!
+142.251.152.4 connects
+nc -z -w 2 142.251.150.4 443
+Connection to 142.251.150.4 443 port [tcp/https] succeeded!
+142.251.150.4 connects
+nc -z -w 2 142.251.151.4 443
+Connection to 142.251.151.4 443 port [tcp/https] succeeded!
+142.251.151.4 connects
+nc -z -w 2 142.251.157.4 443
+Connection to 142.251.157.4 443 port [tcp/https] succeeded!
+142.251.157.4 connects
+nc -z -w 2 142.251.156.4 443
+Connection to 142.251.156.4 443 port [tcp/https] succeeded!
+142.251.156.4 connects
+nc -z -w 2 142.251.154.4 443
+Connection to 142.251.154.4 443 port [tcp/https] succeeded!
+142.251.154.4 connects
+nc -z -w 2 142.251.153.4 443
+Connection to 142.251.153.4 443 port [tcp/https] succeeded!
+142.251.153.4 connects
+
+* curl_test_https_tls12 ipv4 www.youtube.com
+- checking without DPI bypass
+curl: (28) Connection timed out after 2011 milliseconds
+UNAVAILABLE code=28
+
+- IP block tests (requires manual interpretation)
+> testing iana.org on it's original ip
+!!!!! AVAILABLE !!!!!
+> testing www.youtube.com on 192.0.43.8 (iana.org)
+curl: (60) SSL: no alternative certificate subject name matches target hostname 'www.youtube.com'
+More details here: https://curl.se/docs/sslcerts.html
+
+curl failed to verify the legitimacy of the server and therefore could not
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the webpage mentioned above.
+> testing iana.org on 142.251.155.4 (www.youtube.com)
+curl: (60) SSL: no alternative certificate subject name matches target hostname 'iana.org'
+More details here: https://curl.se/docs/sslcerts.html
+
+curl failed to verify the legitimacy of the server and therefore could not
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the webpage mentioned above.
+> testing iana.org on 142.251.152.4 (www.youtube.com)
+curl: (60) SSL: no alternative certificate subject name matches target hostname 'iana.org'
+More details here: https://curl.se/docs/sslcerts.html
+
+curl failed to verify the legitimacy of the server and therefore could not
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the webpage mentioned above.
+> testing iana.org on 142.251.150.4 (www.youtube.com)
+curl: (60) SSL: no alternative certificate subject name matches target hostname 'iana.org'
+More details here: https://curl.se/docs/sslcerts.html
+
+curl failed to verify the legitimacy of the server and therefore could not
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the webpage mentioned above.
+> testing iana.org on 142.251.151.4 (www.youtube.com)
+curl: (60) SSL: no alternative certificate subject name matches target hostname 'iana.org'
+More details here: https://curl.se/docs/sslcerts.html
+
+curl failed to verify the legitimacy of the server and therefore could not
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the webpage mentioned above.
+> testing iana.org on 142.251.157.4 (www.youtube.com)
+curl: (60) SSL: no alternative certificate subject name matches target hostname 'iana.org'
+More details here: https://curl.se/docs/sslcerts.html
+
+curl failed to verify the legitimacy of the server and therefore could not
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the webpage mentioned above.
+> testing iana.org on 142.251.156.4 (www.youtube.com)
+curl: (60) SSL: no alternative certificate subject name matches target hostname 'iana.org'
+More details here: https://curl.se/docs/sslcerts.html
+
+curl failed to verify the legitimacy of the server and therefore could not
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the webpage mentioned above.
+> testing iana.org on 142.251.154.4 (www.youtube.com)
+curl: (60) SSL: no alternative certificate subject name matches target hostname 'iana.org'
+More details here: https://curl.se/docs/sslcerts.html
+
+curl failed to verify the legitimacy of the server and therefore could not
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the webpage mentioned above.
+> testing iana.org on 142.251.153.4 (www.youtube.com)
+curl: (60) SSL: no alternative certificate subject name matches target hostname 'iana.org'
+More details here: https://curl.se/docs/sslcerts.html
+
+curl failed to verify the legitimacy of the server and therefore could not
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the webpage mentioned above.
+
+preparing winws2 redirection
+
+* script : standard/15-misc.sh
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=tcpseg:pos=0,1:ip_id=rnd:repeats=1
+curl: (28) Connection timed out after 2013 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=tcpseg:pos=0,midsld:ip_id=rnd:repeats=1
+curl: (28) Connection timed out after 2014 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=tcpseg:pos=0,1:ip_id=rnd:repeats=20
+curl: (28) Connection timed out after 2006 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=tcpseg:pos=0,midsld:ip_id=rnd:repeats=20
+curl: (28) Connection timed out after 2013 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=tcpseg:pos=0,1:ip_id=rnd:repeats=100
+curl: (28) Connection timed out after 2004 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=tcpseg:pos=0,midsld:ip_id=rnd:repeats=100
+curl: (28) Connection timed out after 2014 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=tcpseg:pos=0,1:ip_id=rnd:repeats=260
+curl: (28) Connection timed out after 2013 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=tcpseg:pos=0,midsld:ip_id=rnd:repeats=260
+curl: (28) Connection timed out after 2008 milliseconds
+UNAVAILABLE code=28
+
+* script : standard/17-oob.sh
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --in-range=-s1 --lua-desync=oob:urp=b
+curl: (28) Connection timed out after 2016 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --in-range=-s1 --lua-desync=oob:urp=0
+curl: (28) Connection timed out after 2009 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --in-range=-s1 --lua-desync=oob:urp=2
+curl: (28) Connection timed out after 2015 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --in-range=-s1 --lua-desync=oob:urp=midsld
+curl: (28) Connection timed out after 2002 milliseconds
+UNAVAILABLE code=28
+
+* script : standard/20-multi.sh
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=multisplit:pos=2
+curl: (28) Connection timed out after 2011 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=multisplit:pos=1
+curl: (28) Connection timed out after 2014 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=multisplit:pos=sniext+1
+curl: (28) Connection timed out after 2022 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=multisplit:pos=sniext+4
+curl: (28) Connection timed out after 2014 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=multisplit:pos=host+1
+curl: (28) Connection timed out after 2015 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=multisplit:pos=midsld
+curl: (28) Connection timed out after 2015 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=multisplit:pos=1,midsld
+curl: (28) Connection timed out after 2015 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=multisplit:pos=1,midsld,1220
+curl: (28) Connection timed out after 2011 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=multisplit:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1
+curl: (28) Connection timed out after 2013 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=multidisorder:pos=2
+curl: (28) Connection timed out after 2011 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=multidisorder:pos=1
+curl: (28) Connection timed out after 2013 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=multidisorder:pos=sniext+1
+curl: (28) Connection timed out after 2015 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=multidisorder:pos=sniext+4
+curl: (28) Connection timed out after 2014 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=multidisorder:pos=host+1
+curl: (28) Connection timed out after 2009 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=multidisorder:pos=midsld
+curl: (28) Connection timed out after 2016 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=multidisorder:pos=1,midsld
+curl: (28) Connection timed out after 2013 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=multidisorder:pos=1,midsld,1220
+curl: (28) Connection timed out after 2009 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=multidisorder:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1
+curl: (28) Connection timed out after 2014 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-desync=wssize:wsize=1:scale=6 --payload=tls_client_hello --lua-desync=multisplit:pos=2
+curl: (28) Connection timed out after 2004 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-desync=wssize:wsize=1:scale=6 --payload=tls_client_hello --lua-desync=multisplit:pos=1
+curl: (28) Connection timed out after 2004 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-desync=wssize:wsize=1:scale=6 --payload=tls_client_hello --lua-desync=multisplit:pos=sniext+1
+curl: (28) Connection timed out after 2014 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-desync=wssize:wsize=1:scale=6 --payload=tls_client_hello --lua-desync=multisplit:pos=sniext+4
+curl: (28) Connection timed out after 2012 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-desync=wssize:wsize=1:scale=6 --payload=tls_client_hello --lua-desync=multisplit:pos=host+1
+curl: (28) Connection timed out after 2014 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-desync=wssize:wsize=1:scale=6 --payload=tls_client_hello --lua-desync=multisplit:pos=midsld
+curl: (28) Connection timed out after 2014 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-desync=wssize:wsize=1:scale=6 --payload=tls_client_hello --lua-desync=multisplit:pos=1,midsld
+curl: (28) Connection timed out after 2012 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-desync=wssize:wsize=1:scale=6 --payload=tls_client_hello --lua-desync=multisplit:pos=1,midsld,1220
+curl: (28) Connection timed out after 2014 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-desync=wssize:wsize=1:scale=6 --payload=tls_client_hello --lua-desync=multisplit:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1
+curl: (28) Connection timed out after 2014 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-desync=wssize:wsize=1:scale=6 --payload=tls_client_hello --lua-desync=multidisorder:pos=2
+curl: (28) Connection timed out after 2009 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-desync=wssize:wsize=1:scale=6 --payload=tls_client_hello --lua-desync=multidisorder:pos=1
+curl: (28) Connection timed out after 2015 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-desync=wssize:wsize=1:scale=6 --payload=tls_client_hello --lua-desync=multidisorder:pos=sniext+1
+curl: (28) Connection timed out after 2014 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-desync=wssize:wsize=1:scale=6 --payload=tls_client_hello --lua-desync=multidisorder:pos=sniext+4
+curl: (28) Connection timed out after 2013 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-desync=wssize:wsize=1:scale=6 --payload=tls_client_hello --lua-desync=multidisorder:pos=host+1
+curl: (28) Connection timed out after 2013 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-desync=wssize:wsize=1:scale=6 --payload=tls_client_hello --lua-desync=multidisorder:pos=midsld
+!!!!! AVAILABLE !!!!!
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-desync=wssize:wsize=1:scale=6 --payload=tls_client_hello --lua-desync=multidisorder:pos=1,midsld
+!!!!! AVAILABLE !!!!!
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-desync=wssize:wsize=1:scale=6 --payload=tls_client_hello --lua-desync=multidisorder:pos=1,midsld,1220
+!!!!! AVAILABLE !!!!!
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-desync=wssize:wsize=1:scale=6 --payload=tls_client_hello --lua-desync=multidisorder:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1
+!!!!! AVAILABLE !!!!!
+
+* script : standard/23-seqovl.sh
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=tcpseg:pos=0,-1:seqovl=1 --lua-desync=drop
+curl: (28) Connection timed out after 2012 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-init=fake_default_tls=tls_mod(fake_default_tls,'rnd') --payload=tls_client_hello --lua-desync=tcpseg:pos=0,-1:seqovl=#fake_default_tls:seqovl_pattern=fake_default_tls --lua-desync=drop
+curl: (28) Connection timed out after 2016 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=luaexec:code=desync.patmod=tls_mod(fake_default_tls,'rnd,dupsid,padencap',desync.reasm_data) --lua-desync=tcpseg:pos=0,-1:seqovl=#patmod:seqovl_pattern=patmod --lua-desync=drop
+curl: (28) Connection timed out after 2018 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=multisplit:pos=10:seqovl=1
+curl: (28) Connection timed out after 2007 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-init=fake_default_tls=tls_mod(fake_default_tls,'rnd') --payload=tls_client_hello --lua-desync=multisplit:pos=10:seqovl=#fake_default_tls:seqovl_pattern=fake_default_tls
+curl: (28) Connection timed out after 2015 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=luaexec:code=desync.patmod=tls_mod(fake_default_tls,'rnd,dupsid,padencap',desync.reasm_data) --lua-desync=multisplit:pos=10:seqovl=#patmod:seqovl_pattern=patmod
+curl: (28) Connection timed out after 2014 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=multisplit:pos=10,sniext+1:seqovl=1
+curl: (28) Connection timed out after 2010 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-init=fake_default_tls=tls_mod(fake_default_tls,'rnd') --payload=tls_client_hello --lua-desync=multisplit:pos=10,sniext+1:seqovl=#fake_default_tls:seqovl_pattern=fake_default_tls
+curl: (28) Connection timed out after 2002 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=luaexec:code=desync.patmod=tls_mod(fake_default_tls,'rnd,dupsid,padencap',desync.reasm_data) --lua-desync=multisplit:pos=10,sniext+1:seqovl=#patmod:seqovl_pattern=patmod
+curl: (28) Connection timed out after 2010 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=multisplit:pos=10,sniext+4:seqovl=1
+curl: (28) Connection timed out after 2004 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-init=fake_default_tls=tls_mod(fake_default_tls,'rnd') --payload=tls_client_hello --lua-desync=multisplit:pos=10,sniext+4:seqovl=#fake_default_tls:seqovl_pattern=fake_default_tls
+curl: (28) Connection timed out after 2003 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=luaexec:code=desync.patmod=tls_mod(fake_default_tls,'rnd,dupsid,padencap',desync.reasm_data) --lua-desync=multisplit:pos=10,sniext+4:seqovl=#patmod:seqovl_pattern=patmod
+curl: (28) Connection timed out after 2010 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=multisplit:pos=10,midsld:seqovl=1
+curl: (28) Connection timed out after 2004 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-init=fake_default_tls=tls_mod(fake_default_tls,'rnd') --payload=tls_client_hello --lua-desync=multisplit:pos=10,midsld:seqovl=#fake_default_tls:seqovl_pattern=fake_default_tls
+!!!!! AVAILABLE !!!!!
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=luaexec:code=desync.patmod=tls_mod(fake_default_tls,'rnd,dupsid,padencap',desync.reasm_data) --lua-desync=multisplit:pos=10,midsld:seqovl=#patmod:seqovl_pattern=patmod
+!!!!! AVAILABLE !!!!!
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=multidisorder:pos=2:seqovl=1
+curl: (28) Connection timed out after 2014 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-init=fake_default_tls=tls_mod(fake_default_tls,'rnd') --payload=tls_client_hello --lua-desync=multidisorder:pos=2:seqovl=1:seqovl_pattern=fake_default_tls
+curl: (28) Connection timed out after 2011 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=multidisorder:pos=sniext+1:seqovl=sniext
+curl: (28) Connection timed out after 2003 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-init=fake_default_tls=tls_mod(fake_default_tls,'rnd') --payload=tls_client_hello --lua-desync=multidisorder:pos=sniext+1:seqovl=sniext:seqovl_pattern=fake_default_tls
+curl: (28) Connection timed out after 2014 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=multidisorder:pos=sniext+4:seqovl=sniext+3
+curl: (28) Connection timed out after 2015 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-init=fake_default_tls=tls_mod(fake_default_tls,'rnd') --payload=tls_client_hello --lua-desync=multidisorder:pos=sniext+4:seqovl=sniext+3:seqovl_pattern=fake_default_tls
+curl: (28) Connection timed out after 2005 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=multidisorder:pos=midsld:seqovl=midsld-1
+curl: (28) Connection timed out after 2004 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-init=fake_default_tls=tls_mod(fake_default_tls,'rnd') --payload=tls_client_hello --lua-desync=multidisorder:pos=midsld:seqovl=midsld-1:seqovl_pattern=fake_default_tls
+curl: (28) Connection timed out after 2004 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --payload=tls_client_hello --lua-desync=multidisorder:pos=2,midsld:seqovl=1
+curl: (28) Connection timed out after 2014 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-init=fake_default_tls=tls_mod(fake_default_tls,'rnd') --payload=tls_client_hello --lua-desync=multidisorder:pos=2,midsld:seqovl=1:seqovl_pattern=fake_default_tls
+curl: (28) Connection timed out after 2004 milliseconds
+UNAVAILABLE code=28
+
+* script : standard/24-syndata.sh
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-desync=syndata
+curl: (28) Connection timed out after 2003 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-desync=syndata:blob=0x1603
+curl: (28) Connection timed out after 2006 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-desync=syndata:blob=fake_default_tls:tls_mod=rnd,dupsid,rndsni
+curl: (28) Connection timed out after 2005 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-desync=syndata:blob=fake_default_tls:tls_mod=rnd,dupsid,sni=google.com
+curl: (28) Connection timed out after 2012 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-desync=syndata --payload=tls_client_hello --lua-desync=multisplit
+curl: (28) Connection timed out after 2004 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-desync=syndata:blob=0x1603 --payload=tls_client_hello --lua-desync=multisplit
+curl: (28) Connection timed out after 2002 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-desync=syndata:blob=fake_default_tls:tls_mod=rnd,dupsid,rndsni --payload=tls_client_hello --lua-desync=multisplit
+curl: (28) Connection timed out after 2002 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-desync=syndata:blob=fake_default_tls:tls_mod=rnd,dupsid,sni=google.com --payload=tls_client_hello --lua-desync=multisplit
+curl: (28) Connection timed out after 2003 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-desync=syndata --payload=tls_client_hello --lua-desync=multidisorder
+curl: (28) Connection timed out after 2000 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-desync=syndata:blob=0x1603 --payload=tls_client_hello --lua-desync=multidisorder
+curl: (28) Connection timed out after 2014 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-desync=syndata:blob=fake_default_tls:tls_mod=rnd,dupsid,rndsni --payload=tls_client_hello --lua-desync=multidisorder
+curl: (28) Connection timed out after 2004 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-desync=syndata:blob=fake_default_tls:tls_mod=rnd,dupsid,sni=google.com --payload=tls_client_hello --lua-desync=multidisorder
+curl: (28) Connection timed out after 2006 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-desync=wssize:wsize=1:scale=6 --lua-desync=syndata
+curl: (28) Connection timed out after 2006 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-desync=wssize:wsize=1:scale=6 --lua-desync=syndata:blob=0x1603
+      0 [main] winws2 (4396) child_copy: cygheap read copy failed, 0x0..0x800029650, done 0, windows pid 4396, Win32 error 299
+curl: (28) Connection timed out after 2002 milliseconds
+UNAVAILABLE code=28
+- curl_test_https_tls12 ipv4 www.youtube.com : winws2 --wf-l3=ipv4 --wf-tcp-out=443 --lua-desync=wssize:wsize=1:scale=6 --lua-desync=syndata:blob=fake_default_tls:tls_mod=rnd,dupsid,rndsni

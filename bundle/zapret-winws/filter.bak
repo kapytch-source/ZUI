@@ -1,0 +1,5 @@
+--filter-tcp=443 --hostlist="%~dp0youtube.txt" --lua-desync=wssize:wsize=1:scale=6 --payload=tls_client_hello --lua-desync=multidisorder:pos=1,midsld
+--filter-tcp=443 --hostlist="%~dp0youtube.txt" --lua-desync=wssize:wsize=1:scale=6 --payload=tls_client_hello --lua-desync=multidisorder:pos=midsld
+--filter-tcp=443 --hostlist="%~dp0youtube.txt" --lua-desync=wssize:wsize=1:scale=6 --payload=tls_client_hello --lua-desync=multidisorder:pos=1,midsld,1220
+--filter-tcp=443 --hostlist="%~dp0youtube.txt" --lua-desync=wssize:wsize=1:scale=6 --payload=tls_client_hello --lua-desync=multidisorder:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1
+--filter-tcp=443 --hostlist="%~dp0youtube.txt" --lua-desync=luaexec:code=desync.patmod=tls_mod(fake_default_tls,'rnd,dupsid,padencap',desync.reasm_data) --lua-desync=multisplit:pos=10,midsld:seqovl=#patmod:seqovl_pattern=patmod

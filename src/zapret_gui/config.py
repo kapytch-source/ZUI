@@ -10,12 +10,15 @@ from typing import Any
 # Плейсхолдер в аргументах стратегии, заменяемый на путь к папке бандла.
 BUNDLE_PLACEHOLDER = "{BUNDLE}"
 
-# Папка бандла zapret-win-bundle на этой машине (по умолчанию).
-DEFAULT_BUNDLE_DIR = r"E:\temp\zapret-win-bundle-master\zapret-winws"
+# Корень проекта: src/zapret_gui/config.py -> parents[2] = корень.
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+# Папка бандла zapret по умолчанию: копия внутри проекта (bundle/zapret-winws),
+# поэтому конфиг переносим между машинами без правок абсолютных путей.
+DEFAULT_BUNDLE_DIR = str(PROJECT_ROOT / "bundle" / "zapret-winws")
 
 # Путь к файлу конфигурации по умолчанию (рядом с пакетом, в проекте).
-# Конфиг лежит в корне проекта: src/zapret_gui/config.py -> parents[2] = корень.
-CONFIG_PATH = Path(__file__).resolve().parents[2] / "config" / "strategies.json"
+CONFIG_PATH = PROJECT_ROOT / "config" / "strategies.json"
 
 
 @dataclass
