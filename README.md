@@ -76,16 +76,35 @@ uv run mypy .
 uv run pytest
 ```
 
-## Сборка в один exe (опционально)
+## Сборка exe (PyInstaller)
 
 ```bash
-uv pip install pyinstaller
-uv run pyinstaller --noconfirm --onefile --windowed --icon assets/icon.ico --name zapret-gui src/zapret_gui/__main__.py
+uv sync   # pyinstaller уже в dev-зависимостях
+uv run pyinstaller --noconfirm --onedir --windowed \
+    --icon assets/icon.ico --name zapret-gui --paths src \
+    src/zapret_gui/__main__.py
+```
+
+Результат — папка `dist/zapret-gui/`. В frozen-режиме корень проекта — папка,
+где лежит `.exe`, поэтому рядом с exe кладутся `assets/`, `bundle/` и `config/`:
+
+```bash
+cp -r assets bundle config dist/zapret-gui/
+```
+
+Итоговая структура для переноса на другую машину:
+
+```
+zapret-gui/
+├── zapret-gui.exe      # само приложение
+├── _internal/          # Python + PySide6 (создаёт PyInstaller)
+├── assets/             # иконка
+├── bundle/             # zapret (можно обновлять отдельно от exe)
+└── config/             # strategies.json — здесь же GUI сохраняет настройки
 ```
 
 Иконка приложения (`assets/icon.png`, `assets/icon.ico` — щит с «Z») используется
-в трее и заголовке окна; при сборке exe не забудьте `--add-data` для `assets/`
-и `bundle/` (пути в frozen-режиме отличаются — доработается при первой сборке).
+в трее и заголовке окна; в exe она дополнительно вшита через `--icon`.
 
 ## Предупреждения
 

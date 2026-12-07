@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -10,8 +11,14 @@ from typing import Any
 # Плейсхолдер в аргументах стратегии, заменяемый на путь к папке бандла.
 BUNDLE_PLACEHOLDER = "{BUNDLE}"
 
-# Корень проекта: src/zapret_gui/config.py -> parents[2] = корень.
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+# Корень проекта: откуда искать bundle/, config/, assets/.
+# - обычный запуск из исходников: корень = проект на диске (src/zapret_gui -> ..\..\);
+# - запуск из собранного PyInstaller exe: корень = папка, где лежит .exe
+#   (рядом с ним кладутся bundle/, assets/ и config/).
+if getattr(sys, "frozen", False):
+    PROJECT_ROOT = Path(sys.executable).resolve().parent
+else:
+    PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 # Папка бандла zapret по умолчанию: копия внутри проекта (bundle/zapret-winws),
 # поэтому конфиг переносим между машинами без правок абсолютных путей.
