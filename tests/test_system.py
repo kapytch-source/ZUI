@@ -30,6 +30,15 @@ RUSSIAN_OUTPUT = """
 TCP timestamps:                       включено
 """
 
+# Фрагмент реального русского вывода netsh: заголовки локализованы,
+# а строка состояния называется «Метки времени RFC 1323».
+REAL_RUSSIAN_NETSH = """
+Глобальные параметры TCP
+----------------------------------------------
+Мощность ECN                      : disabled
+Метки времени RFC 1323                 : enabled
+"""
+
 
 def test_parse_timestamps_english() -> None:
     """Строка состояния находится в английском выводе netsh."""
@@ -45,6 +54,13 @@ def test_parse_timestamps_russian() -> None:
         parse_timestamps_state(RUSSIAN_OUTPUT)
         == "TCP timestamps:                       включено"
     )
+
+
+def test_parse_timestamps_russian_real_netsh() -> None:
+    """Строка находится в реальном русском выводе netsh («Метки времени»)."""
+    result = parse_timestamps_state(REAL_RUSSIAN_NETSH)
+    assert result.startswith("Метки времени RFC 1323")
+    assert result.endswith("enabled")
 
 
 def test_parse_timestamps_not_found() -> None:

@@ -60,27 +60,30 @@ def _pythonw_path() -> str | None:
 
 
 def get_tcp_timestamps_raw() -> str:
-    """Сырой вывод `netsh interface tcp show global` (для отображения статуса)."""
+    """Сырой вывод `netsh interface tcp show global` (для отображения статуса).
+
+    netsh пишет в OEM-кодировке консоли (на русской Windows — cp866), поэтому
+    вывод декодируется явно через кодек ``oem``, а не через ``text=True``.
+    """
     result = subprocess.run(
         ["netsh", "interface", "tcp", "show", "global"],
         capture_output=True,
-        text=True,
-        errors="replace",
         timeout=15,
         creationflags=CREATE_NO_WINDOW,
     )
-    return result.stdout
+    return result.stdout.decode("oem", errors="replace")
 
 
 def parse_timestamps_state(raw_output: str) -> str:
     """Вытащить строку состояния TCP timestamps из вывода netsh.
 
-    Ищет строку по ключевым словам в русском и английском вариантах вывода.
+    Ищет строку по ключевым словам в русском и английском вариантах вывода
+    (в русском netsh строка состояния называется «Метки времени RFC 1323»).
     Если ничего не найдено, возвращает пустую строку.
     """
     for line in raw_output.splitlines():
         lowered = line.lower()
-        if "timestamp" in lowered or "временн" in lowered:
+        if "timestamp" in lowered or "времен" in lowered:
             return line.strip()
     return ""
 
