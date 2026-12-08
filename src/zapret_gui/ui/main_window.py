@@ -37,6 +37,7 @@ from zapret_gui import config as cfg
 from zapret_gui import processes, service, system
 from zapret_gui.system import BLOCKCHECK_SCRIPTS
 from zapret_gui.ui.settings_dialog import SettingsDialog
+from zapret_gui.ui.strategy_dialog import StrategyDialog
 
 
 def _make_tray_icon() -> QIcon:
@@ -113,6 +114,10 @@ class MainWindow(QMainWindow):
         strat_row.addWidget(QLabel("Стратегия:"))
         self.strategy_combo = QComboBox()
         strat_row.addWidget(self.strategy_combo, 1)
+        strategies_btn = QPushButton("Стратегии...")
+        strategies_btn.setToolTip("Добавить, изменить или удалить стратегии обхода DPI")
+        strategies_btn.clicked.connect(self._open_strategies)
+        strat_row.addWidget(strategies_btn)
         reload_btn = QPushButton("Перечитать конфиг")
         reload_btn.clicked.connect(self._reload_config)
         strat_row.addWidget(reload_btn)
@@ -199,6 +204,14 @@ class MainWindow(QMainWindow):
             self.bundle_label.setText(f"Папка бандла: {self.config.bundle_dir}")
             self._append_log("Настройки обновлены.")
 
+    def _open_strategies(self) -> None:
+        """Открыть редактор списка стратегий; обновить combo после закрытия."""
+        dialog = StrategyDialog(self.config, parent=self)
+        if dialog.exec():
+            self._reload_strategies()
+            if dialog.saved_any:
+                self._append_log("Список стратегий сохранён.")
+
     def _open_bundle_folder(self) -> None:
         """Открыть папку бандла в проводнике Windows."""
         bundle = self._bundle_dir()
@@ -231,7 +244,10 @@ class MainWindow(QMainWindow):
         strategy = self.strategy_combo.currentData()
         if not isinstance(strategy, cfg.Strategy):
             QMessageBox.warning(
-                self, "Ошибка", "Стратегии не загружены. Проверьте конфиг."
+                self,
+                "Ошибка",
+                "Стратегия не выбрана. Добавьте её в окне «Стратегии...» "
+                "или проверьте файл конфига.",
             )
             return None
         return strategy
