@@ -19,6 +19,7 @@ from PySide6.QtGui import (
 from PySide6.QtWidgets import (
     QApplication,
     QComboBox,
+    QDialog,
     QGroupBox,
     QHBoxLayout,
     QLabel,
@@ -36,6 +37,8 @@ from PySide6.QtWidgets import (
 from zapret_gui import config as cfg
 from zapret_gui import processes, service, system
 from zapret_gui.system import BLOCKCHECK_SCRIPTS
+from zapret_gui.ui.blockcheck_import_dialog import BlockcheckImportDialog
+from zapret_gui.ui.blockcheck_params_dialog import BlockcheckParamsDialog
 from zapret_gui.ui.settings_dialog import SettingsDialog
 from zapret_gui.ui.strategy_dialog import StrategyDialog
 
@@ -193,6 +196,19 @@ class MainWindow(QMainWindow):
         run_btn = QPushButton("Запустить в отдельном окне")
         run_btn.clicked.connect(self._on_run_blockcheck)
         layout.addWidget(run_btn)
+        params_btn = QPushButton("С параметрами…")
+        params_btn.setToolTip(
+            "Задать домены, протоколы и глубину сканирования (BATCH-режим, "
+            "без вопросов в консоли)"
+        )
+        params_btn.clicked.connect(self._on_blockcheck_params)
+        layout.addWidget(params_btn)
+        import_btn = QPushButton("Импорт из лога…")
+        import_btn.setToolTip(
+            "Добавить сработавшие стратегии из blockcheck2.log в список пресетов"
+        )
+        import_btn.clicked.connect(self._on_blockcheck_import)
+        layout.addWidget(import_btn)
         return group
 
     # ------------------------------------------------------------- действия
@@ -343,8 +359,16 @@ class MainWindow(QMainWindow):
     def _on_run_blockcheck(self) -> None:
         """Запустить blockcheck в отдельном окне cmd."""
         bundle = self._bundle_dir()
-        if bundle is None:
+        if bundle is None or not self._blockcheck_allowed():
             return
+        script = self.blockcheck_combo.currentText()
+        try:
+            system.run_blockcheck(bundle, script)
+        except (ValueError, OSError) as exc:
+            QMessageBox.critical(self, "Ошибка", str(exc))
+
+    def _blockcheck_allowed(self) -> bool:
+        """Проверить, что zapret остановлен (blockcheck конфликтует за WinDivert)."""
         running = processes.ZapretProcessManager.find_running()
         if running:
             QMessageBox.warning(
@@ -353,12 +377,27 @@ class MainWindow(QMainWindow):
                 "Blockcheck должен запускаться только с остановленным zapret "
                 "и другими средствами обхода DPI.",
             )
+            return False
+        return True
+
+    def _on_blockcheck_params(self) -> None:
+        """Открыть окно параметров сканирования (запуск через BATCH=1)."""
+        bundle = self._bundle_dir()
+        if bundle is None or not self._blockcheck_allowed():
             return
-        script = self.blockcheck_combo.currentText()
-        try:
-            system.run_blockcheck(bundle, script)
-        except (ValueError, OSError) as exc:
-            QMessageBox.critical(self, "Ошибка", str(exc))
+        dialog = BlockcheckParamsDialog(bundle, parent=self)
+        if dialog.exec() == QDialog.DialogCode.Accepted and dialog.started_script:
+            self._append_log(
+                f"Blockcheck ({dialog.started_script}) запущен с параметрами; "
+                "весь вывод сохраняется в blockcheck2.log."
+            )
+
+    def _on_blockcheck_import(self) -> None:
+        """Импортировать сработавшие стратегии из лога blockcheck в пресеты."""
+        dialog = BlockcheckImportDialog(self.config, parent=self)
+        if dialog.exec() == QDialog.DialogCode.Accepted and dialog.saved_any:
+            self._reload_strategies()
+            self._append_log("Стратегии из лога blockcheck импортированы в config.")
 
     # -------------------------------------------------------------- статусы
 

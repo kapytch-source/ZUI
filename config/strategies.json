@@ -101,6 +101,32 @@
         "--payload=wireguard_initiation,wireguard_cookie,stun,discord_ip_discovery",
         "--lua-desync=fake:blob=0x00000000000000000000000000000000:repeats=2"
       ]
+    },
+    {
+      "name": "blockcheck: rutracker.org TLS 1.2",
+      "engine": "winws2.exe",
+      "args": [
+        "--lua-init=@{BUNDLE}\\lua\\zapret-lib.lua",
+        "--lua-init=@{BUNDLE}\\lua\\zapret-antidpi.lua",
+        "--wf-l3=ipv4",
+        "--wf-tcp-out=443",
+        "--lua-init=fake_default_tls=tls_mod(fake_default_tls,'rnd')",
+        "--payload=tls_client_hello",
+        "--lua-desync=tcpseg:pos=0,-1:seqovl=#fake_default_tls:seqovl_pattern=fake_default_tls",
+        "--lua-desync=drop"
+      ]
+    },
+    {
+      "name": "blockcheck: rutracker.org TLS 1.2 #2",
+      "engine": "winws2.exe",
+      "args": [
+        "--lua-init=@{BUNDLE}\\lua\\zapret-lib.lua",
+        "--lua-init=@{BUNDLE}\\lua\\zapret-antidpi.lua",
+        "--wf-l3=ipv4",
+        "--wf-tcp-out=443",
+        "--payload=tls_client_hello",
+        "--lua-desync=fake:blob=fake_default_tls:tcp_md5:repeats=1"
+      ]
     }
   ]
 }
