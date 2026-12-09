@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from collections.abc import Iterable
 from pathlib import Path
 
 from PySide6.QtCore import Qt
@@ -12,6 +13,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QHeaderView,
     QLabel,
+    QLineEdit,
     QMessageBox,
     QPushButton,
     QTableWidget,
@@ -59,6 +61,74 @@ def with_lua_libs(args: list[str]) -> list[str]:
     """
     prefix = [lib for lib in LUA_LIB_ARGS if lib not in args]
     return [*prefix, *args]
+
+
+# Готовые наборы доменов для известных сервисов: подставляются в привязку
+# по умолчанию. Наборы проверены рабочими пресетами (youtube.txt в бандле).
+KNOWN_SERVICE_DOMAINS = {
+    "youtube.com": (
+        "youtube.com,googlevideo.com,ytimg.com,ggpht.com,youtu.be,"
+        "googleapis.com,googleusercontent.com,gstatic.com"
+    ),
+}
+
+# Аргументы стратегии (не глобальные и не фильтры профиля) — перед ними
+# вставляется обёртка привязки, чтобы не рвать связку payload+lua-desync.
+_STRATEGY_ARG_PREFIXES = ("--payload=", "--lua-desync=", "--reasm")
+
+
+def default_binding(domains: Iterable[str]) -> str:
+    """Привязка по умолчанию: www. убирается, известные сервисы раскрываются.
+
+    Дубликаты отбрасываются, порядок доменов сохраняется.
+    """
+    parts: list[str] = []
+    for raw in domains:
+        domain = raw.strip().lower().removeprefix("www.")
+        if not domain:
+            continue
+        expanded = KNOWN_SERVICE_DOMAINS.get(domain, domain)
+        for piece in expanded.split(","):
+            piece = piece.strip()
+            if piece and piece not in parts:
+                parts.append(piece)
+    return ",".join(parts)
+
+
+def bind_to_domains(args: list[str], binding: str) -> list[str]:
+    """Привязать стратегию к доменам: --hostlist-domains + фильтр и захват.
+
+    Пустая привязка — в стратегию ничего не добавляется (можно использовать
+    файловый --hostlist или --ipset). Если в аргументах есть --filter-udp,
+    но нет UDP-захвата, добавляется --wf-udp-out=443 (иначе профиль QUIC
+    никогда не увидит пакетов); «голого» --wf-udp в zapret2 нет — только
+    --wf-udp-in/--wf-udp-out.
+    """
+    result = list(args)
+    domains = ",".join(
+        dict.fromkeys(part.strip() for part in binding.split(",") if part.strip())
+    )
+    # Страховка QUIC: --filter-udp без захвата мёртв, но raw-part-фильтр
+    # (windivert_part.quic_initial_ietf.txt) уже является захватом.
+    udp_capture = ("--wf-udp", "--wf-raw-part=")
+    has_udp_capture = any(arg.startswith(udp_capture) for arg in result)
+    if any(arg.startswith("--filter-udp=") for arg in result) and not has_udp_capture:
+        index = max(
+            (i for i, arg in enumerate(result) if arg.startswith("--wf-")), default=-1
+        )
+        result = [*result[: index + 1], "--wf-udp-out=443", *result[index + 1 :]]
+    if not domains or any(arg.startswith("--hostlist-domains=") for arg in result):
+        return result
+    filters: list[str] = []
+    if not any(arg.startswith("--filter-") for arg in result):
+        # Явный профиль TCP 443 — как в рабочих пресетах бандла.
+        filters.append("--filter-tcp=443")
+    filters.append(f"--hostlist-domains={domains}")
+    index = next(
+        (i for i, arg in enumerate(result) if arg.startswith(_STRATEGY_ARG_PREFIXES)),
+        len(result),
+    )
+    return [*result[:index], *filters, *result[index:]]
 
 
 def unique_name(base: str, existing: set[str]) -> str:
@@ -117,6 +187,24 @@ class BlockcheckImportDialog(QDialog):
         )
         layout.addWidget(self.table, 1)
 
+        # Привязка к домену: список через запятую; пустое поле = без привязки.
+        binding_row = QHBoxLayout()
+        binding_row.addWidget(QLabel("Привязка к домену:"))
+        self.binding_edit = QLineEdit()
+        self.binding_edit.setPlaceholderText(
+            "rutracker.org,youtube.com (пусто = без привязки)"
+        )
+        self.binding_edit.setToolTip(
+            "Домены через запятую — попадут в --hostlist-domains=...\n"
+            "Поддомены учитываются автоматически: youtube.com накроет\n"
+            "www.youtube.com, music.youtube.com и т.д.\n"
+            "Для известных сервисов (YouTube) подставляется готовый набор.\n"
+            "Пустое поле = без привязки: стратегия действует на весь трафик\n"
+            "(можно комбинировать с файловым --hostlist или --ipset)."
+        )
+        binding_row.addWidget(self.binding_edit, 1)
+        layout.addLayout(binding_row)
+
         bottom = QHBoxLayout()
         all_btn = QPushButton("Выбрать все")
         all_btn.clicked.connect(lambda: self._set_all_checked(True))
@@ -157,8 +245,12 @@ class BlockcheckImportDialog(QDialog):
         self._fill_table()
 
     def _fill_table(self) -> None:
-        """Заполнить таблицу распарсенными стратегиями (все отмечены по умолчанию)."""
+        """Заполнить таблицу стратегиями и префиллить привязку к домену."""
         self.table.setRowCount(len(self._found))
+        # www. убирается, известным сервисам подставляется готовый набор.
+        self.binding_edit.setText(
+            default_binding(found.domain for found in self._found)
+        )
         for row, found in enumerate(self._found):
             check_item = QTableWidgetItem()
             check_item.setFlags(
@@ -219,7 +311,9 @@ class BlockcheckImportDialog(QDialog):
             cfg.Strategy(
                 name=unique_name(strategy_name(found.domain, found.protocol), existing),
                 engine=engine_from_log(found.engine),
-                args=with_lua_libs(list(found.args)),
+                args=bind_to_domains(
+                    with_lua_libs(list(found.args)), self.binding_edit.text()
+                ),
             )
             for found in selected
         ]

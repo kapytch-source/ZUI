@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import subprocess
 import threading
+from dataclasses import dataclass
 from pathlib import Path
 from typing import IO
 
@@ -13,6 +14,70 @@ from zapret_gui import system
 
 # Имена процессов движков zapret — для обнаружения ручных запусков вне GUI.
 ENGINE_NAMES = {"winws.exe", "winws2.exe"}
+
+# Сколько секунд ждать подтверждения старта движка при проверке стратегии.
+VALIDATE_TIMEOUT_S = 5.0
+
+
+@dataclass(frozen=True)
+class EngineCheckResult:
+    """Результат проверки запуска движка (кнопка «Проверить»)."""
+
+    ok: bool
+    """True — движок проработал таймаут, ошибок старта не обнаружено."""
+
+    returncode: int | None
+    """Код возврата движка; None — процесс остановила проверка, а не он сам."""
+
+    output: str
+    """Весь перехваченный вывод движка (stdout и stderr вместе)."""
+
+
+def check_engine_startup(
+    command: list[str], cwd: Path, timeout_s: float = VALIDATE_TIMEOUT_S
+) -> EngineCheckResult:
+    """Запустить движок и проверить, что он не падает на старте.
+
+    Движок живёт `timeout_s` секунд. Если он завершился раньше — это ошибка
+    старта (синтаксис Lua в --lua-init, неизвестный аргумент, битый путь):
+    текст движка попадает в `output`. Живой процесс мягко останавливается
+    (при таймауте — жёстко), чтобы проверка не оставляла движок работать.
+
+    Args:
+        command: Командная строка (путь к движку и аргументы).
+        cwd: Рабочая папка (папка бандла).
+        timeout_s: Сколько секунд ждать, пока движок не упадёт сам.
+
+    Returns:
+        EngineCheckResult с вердиктом, кодом возврата и перехваченным выводом.
+
+    Raises:
+        RuntimeError: Если процесс не удалось запустить.
+    """
+    try:
+        proc = subprocess.Popen(
+            command,
+            cwd=str(cwd),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            errors="replace",
+            creationflags=system.CREATE_NO_WINDOW,
+        )
+    except OSError as exc:
+        raise RuntimeError(f"Не удалось запустить движок: {exc}") from exc
+    try:
+        output, _ = proc.communicate(timeout=timeout_s)
+    except subprocess.TimeoutExpired:
+        # Движок жив — значит старт прошёл; останавливаем проверочный процесс.
+        proc.terminate()
+        try:
+            output, _ = proc.communicate(timeout=5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            output, _ = proc.communicate()
+        return EngineCheckResult(ok=True, returncode=None, output=output or "")
+    return EngineCheckResult(ok=False, returncode=proc.returncode, output=output or "")
 
 
 class LogCollector:

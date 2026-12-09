@@ -18,6 +18,7 @@ import pytest
 from PySide6.QtWidgets import QApplication, QDialog, QMessageBox
 
 from zapret_gui import config as cfg
+from zapret_gui import processes
 from zapret_gui.ui.strategy_dialog import StrategyDialog, validate_strategy
 
 pytestmark = [
@@ -230,3 +231,50 @@ def test_close_asks_when_dirty(
     saved = cfg.AppConfig.load(config_path)
     assert saved.strategies[0].name == "первая (правка)"
     assert dialog.result() == QDialog.DialogCode.Accepted
+
+
+def test_validate_runs_engine_with_editor_args(
+    qapp: QApplication,
+    tmp_path: Path,
+    box: BoxControl,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """«Проверить» гоняет движок с аргументами редактора и показывает вердикт."""
+    calls: list[list[str]] = []
+    infos: list[str] = []
+
+    def fake_check(
+        command: list[str], cwd: Path, timeout_s: float = 5.0
+    ) -> processes.EngineCheckResult:
+        calls.append(command)
+        return processes.EngineCheckResult(ok=True, returncode=None, output="JIT: ON")
+
+    monkeypatch.setattr(processes, "check_engine_startup", fake_check)
+    monkeypatch.setattr(
+        QMessageBox,
+        "information",
+        staticmethod(lambda parent, title, text, *a: infos.append(text)),
+    )
+    dialog = StrategyDialog(
+        _two_strategies(), config_path=tmp_path / "s.json", bundle_dir=tmp_path
+    )
+    try:
+        dialog.args_edit.setPlainText("--lua-desync=fake")
+        dialog._on_validate()
+        assert calls and calls[0][0] == str(tmp_path / "winws2.exe")
+        assert calls[0][1:] == ["--lua-desync=fake"]
+        assert any("без ошибок" in text for text in infos)
+    finally:
+        dialog.close()
+
+
+def test_validate_without_bundle_warns(
+    qapp: QApplication, tmp_path: Path, box: BoxControl
+) -> None:
+    """Без папки бандла «Проверить» предупреждает и ничего не запускает."""
+    dialog = StrategyDialog(_two_strategies(), config_path=tmp_path / "s.json")
+    try:
+        dialog._on_validate()
+        assert any("бандла" in warning for warning in box.warnings)
+    finally:
+        dialog.close()

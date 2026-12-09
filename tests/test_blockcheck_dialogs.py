@@ -15,8 +15,11 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 from zapret_gui import config as cfg
 from zapret_gui import system
 from zapret_gui.ui.blockcheck_import_dialog import (
+    KNOWN_SERVICE_DOMAINS,
     LUA_LIB_ARGS,
     BlockcheckImportDialog,
+    bind_to_domains,
+    default_binding,
     with_lua_libs,
 )
 from zapret_gui.ui.blockcheck_params_dialog import BlockcheckParamsDialog
@@ -150,6 +153,8 @@ def test_import_dialog_parses_and_imports(
     dialog = BlockcheckImportDialog(config, config_path=config_path, log_path=log)
     # В таблицу попадают только строки с вердиктом AVAILABLE.
     assert dialog.table.rowCount() == 2
+    # Пустая привязка — вариант «без привязки к домену»: стратегия как есть.
+    dialog.binding_edit.clear()
     dialog._on_import()
     assert dialog.saved_any
     saved = cfg.AppConfig.load(config_path)
@@ -229,3 +234,92 @@ def test_import_dialog_unchecked_rows_skip(
     dialog._on_import()
     saved = cfg.AppConfig.load(config_path)
     assert [s.name for s in saved.strategies] == ["blockcheck: youtube.com TLS 1.2"]
+
+
+# ------------------------------------------------------- привязка к домену
+
+
+def test_default_binding_strips_www_and_expands_youtube() -> None:
+    """www. убирается, YouTube подставляется готовым набором доменов."""
+    assert default_binding(["www.YouTube.com"]) == KNOWN_SERVICE_DOMAINS["youtube.com"]
+
+
+def test_default_binding_plain_domain_dedup() -> None:
+    """Неизвестный домен берётся как есть; дубликаты и www. отбрасываются."""
+    assert default_binding(["rutracker.org", "www.rutracker.org"]) == "rutracker.org"
+
+
+def test_bind_to_domains_empty_keeps_args() -> None:
+    """Пустая привязка — стратегия как есть (можно файловый --hostlist/--ipset)."""
+    args = ["--wf-l3=ipv4", "--lua-desync=fake"]
+    assert bind_to_domains(args, "") == args
+
+
+def test_bind_to_domains_wraps_tls_strategy() -> None:
+    """TLS-стратегия оборачивается профилем: filter-tcp=443 + hostlist-domains."""
+    args = [
+        "--wf-l3=ipv4",
+        "--wf-tcp-out=443",
+        "--payload=tls_client_hello",
+        "--lua-desync=multisplit",
+    ]
+    result = bind_to_domains(args, "rutracker.org")
+    # Глобальные --wf-* остаются в шапке, фильтр ставится перед аргументами.
+    assert result[:2] == ["--wf-l3=ipv4", "--wf-tcp-out=443"]
+    assert "--filter-tcp=443" in result
+    assert result.index("--hostlist-domains=rutracker.org") < result.index(
+        "--payload=tls_client_hello"
+    )
+
+
+def test_bind_to_domains_quic_capture_safety() -> None:
+    """--filter-udp без захвата: в шапку добавляется --wf-udp-out=443."""
+    args = ["--filter-udp=443", "--filter-l7=quic", "--lua-desync=fake"]
+    assert "--wf-udp-out=443" in bind_to_domains(args, "")
+    # Уже есть захват UDP или raw-part-фильтр — ничего не добавляется.
+    with_capture = ["--wf-udp-out=443", *args]
+    assert bind_to_domains(with_capture, "") == with_capture
+    with_raw = ["--wf-raw-part=@f.txt", *args]
+    assert "--wf-udp-out=443" not in bind_to_domains(with_raw, "")
+
+
+def test_bind_to_domains_idempotent() -> None:
+    """Существующий --hostlist-domains не дублируется."""
+    args = ["--filter-tcp=443", "--hostlist-domains=old.com", "--lua-desync=fake"]
+    result = bind_to_domains(args, "new.com")
+    # Для списка считаем элементы по префиксу, а не точным совпадением.
+    assert sum(a.startswith("--hostlist-domains=") for a in result) == 1
+
+
+def test_import_dialog_prefills_binding(qapp: QApplication, tmp_path: Path) -> None:
+    """Привязка префиллится из лога: YouTube раскрывается полным набором."""
+    log = tmp_path / "blockcheck2.log"
+    log.write_text(
+        IMPORT_LOG.splitlines()[0] + "\n!!!!! AVAILABLE !!!!!\n", encoding="utf-8"
+    )
+    config, config_path = _make_config(tmp_path)
+    dialog = BlockcheckImportDialog(config, config_path=config_path, log_path=log)
+    assert dialog.binding_edit.text() == KNOWN_SERVICE_DOMAINS["youtube.com"]
+
+
+def test_import_dialog_with_binding(
+    qapp: QApplication, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Привязка из поля попадает в --hostlist-domains импортируемых стратегий."""
+    BoxControl().install(monkeypatch)
+    log = tmp_path / "blockcheck2.log"
+    log.write_text(
+        IMPORT_LOG.splitlines()[0] + "\n!!!!! AVAILABLE !!!!!\n", encoding="utf-8"
+    )
+    config, config_path = _make_config(tmp_path)
+    dialog = BlockcheckImportDialog(config, config_path=config_path, log_path=log)
+    dialog.binding_edit.setText("rutracker.org,youtu.be")
+    dialog._on_import()
+    saved = cfg.AppConfig.load(config_path)
+    assert saved.strategies[0].args == [
+        *LUA_LIB_ARGS,
+        "--wf-l3=ipv4",
+        "--filter-tcp=443",
+        "--hostlist-domains=rutracker.org,youtu.be",
+        "--lua-desync=multisplit",
+    ]

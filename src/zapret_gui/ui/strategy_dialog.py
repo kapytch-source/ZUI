@@ -26,6 +26,7 @@ from PySide6.QtWidgets import (
 )
 
 from zapret_gui import config as cfg
+from zapret_gui import processes
 from zapret_gui.processes import ENGINE_NAMES
 
 # Движок по умолчанию для новой стратегии.
@@ -65,6 +66,7 @@ class StrategyDialog(QDialog):
         self,
         app_config: cfg.AppConfig,
         config_path: Path | None = None,
+        bundle_dir: Path | None = None,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
@@ -72,6 +74,7 @@ class StrategyDialog(QDialog):
         self.resize(820, 540)
         self._config = app_config
         self._config_path = config_path
+        self._bundle_dir = bundle_dir
         # Был ли хоть один успех «Сохранить» — для лога главного окна.
         self.saved_any = False
         # Строка, содержимое которой сейчас в редакторе; -1 — черновик
@@ -135,6 +138,14 @@ class StrategyDialog(QDialog):
         self.status_label = QLabel("Сохранено")
         bottom.addWidget(self.status_label)
         bottom.addStretch(1)
+        validate_btn = QPushButton("Проверить")
+        validate_btn.setToolTip(
+            "Запустить движок с аргументами из редактора и перехватить "
+            "ошибки старта (синтаксис Lua, неизвестные аргументы). "
+            "Живой процесс останавливается через 5 секунд."
+        )
+        validate_btn.clicked.connect(self._on_validate)
+        bottom.addWidget(validate_btn)
         save_btn = QPushButton("Сохранить")
         save_btn.setDefault(True)
         save_btn.setToolTip("Записать текущий пресет в config/strategies.json")
@@ -316,6 +327,50 @@ class StrategyDialog(QDialog):
     def _on_save(self) -> None:
         """Кнопка «Сохранить»: записать текущий пресет в файл."""
         self._save_current()
+
+    def _on_validate(self) -> None:
+        """Кнопка «Проверить»: прогон движка с текущего содержимого редактора."""
+        name = self.name_edit.text().strip()
+        engine = self.engine_combo.currentText() or DEFAULT_ENGINE
+        args = self._args_from_editor()
+        error = validate_strategy(name, args)
+        if error is not None:
+            QMessageBox.warning(self, "Ошибка", f"Нельзя проверить: {error}.")
+            return
+        bundle = self._bundle_dir
+        if bundle is None or not bundle.is_dir():
+            QMessageBox.warning(
+                self, "Ошибка", "Папка бандла не найдена — укажите её в настройках."
+            )
+            return
+        label = name or "(без имени)"
+        command = cfg.Strategy(name=name, engine=engine, args=args).build_command(
+            bundle
+        )
+        note = ""
+        if processes.ZapretProcessManager.find_running():
+            note = "\nВнимание: zapret уже запущен — проверка прошла при его работе."
+        try:
+            result = processes.check_engine_startup(command, cwd=bundle)
+        except RuntimeError as exc:
+            QMessageBox.critical(self, "Проверка стратегии", str(exc))
+            return
+        lines = [line for line in result.output.splitlines() if line.strip()]
+        tail = ("\n\n" + "\n".join(lines[-15:])) if lines else ""
+        if result.ok:
+            QMessageBox.information(
+                self,
+                "Проверка стратегии",
+                f"«{label}»: движок стартовал без ошибок, остановлен "
+                f"через {processes.VALIDATE_TIMEOUT_S:.0f} с.{note}{tail}",
+            )
+        else:
+            QMessageBox.warning(
+                self,
+                "Проверка стратегии",
+                f"«{label}»: движок завершился на старте "
+                f"(код {result.returncode}).{note}{tail}",
+            )
 
     def _on_row_changed(self, row: int) -> None:
         """При смене строки: спросить про правки, затем загрузить строку."""

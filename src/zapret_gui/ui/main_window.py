@@ -222,7 +222,12 @@ class MainWindow(QMainWindow):
 
     def _open_strategies(self) -> None:
         """Открыть редактор списка стратегий; обновить combo после закрытия."""
-        dialog = StrategyDialog(self.config, parent=self)
+        bundle = Path(self.config.bundle_dir)
+        dialog = StrategyDialog(
+            self.config,
+            bundle_dir=bundle if bundle.is_dir() else None,
+            parent=self,
+        )
         if dialog.exec():
             self._reload_strategies()
             if dialog.saved_any:
